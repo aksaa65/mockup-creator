@@ -1,0 +1,2714 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mockup Studio — Image &amp; Video Mockup Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FAFAFB;
+      --surface-alt: #F3F4F6;
+      --ink: #1F2329;
+      --muted: #7C828D;
+      --border: #EAECEF;
+      --red: #E62E2D;
+      --red-hover: #CC1F1E;
+      --red-soft: #FFF1F1;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-lg: 18px;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    .sr-file-input {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .navbar {
+      height: 64px;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #FFFFFF;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--red);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.28s var(--spring);
+    }
+    .brand:hover .brand-dot { transform: rotate(-8deg) scale(1.06); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    button, select {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s var(--spring), background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    button:active { transform: scale(0.95) !important; }
+
+    .btn-red {
+      background: var(--red);
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .btn-red:hover { background: var(--red-hover); transform: translateY(-1.5px); }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline:hover {
+      background: var(--red-soft);
+      border-color: rgba(230, 46, 45, 0.28);
+      color: var(--red);
+      transform: translateY(-1px);
+    }
+    .btn-outline.active {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .btn-danger-soft {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(230, 46, 45, 0.2);
+      padding: 8px 12px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-danger-soft:hover { background: var(--red); color: #FFFFFF; }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.38);
+      transform: scale(0);
+      animation: rippleAnim 0.48s var(--spring) forwards;
+      pointer-events: none;
+    }
+    .btn-outline .ripple { background: rgba(230, 46, 45, 0.18); }
+    @keyframes rippleAnim { to { transform: scale(2.8); opacity: 0; } }
+
+    .workspace {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 28px 10px;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      min-height: 500px;
+      max-height: 69vh;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .stage-box.drag-over {
+      outline: 2.5px dashed var(--red);
+      outline-offset: -6px;
+      background: var(--red-soft);
+    }
+
+    .stage-box.pick-mode,
+    .stage-box.brush-mode { cursor: crosshair; }
+
+    .empty-stage {
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.22s ease;
+    }
+    .empty-stage:hover { background: #FFF7F7; }
+
+    .empty-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(230, 46, 45, 0.16);
+      display: grid;
+      place-items: center;
+      transition: transform 0.35s var(--spring), background 0.2s ease, color 0.2s ease;
+    }
+    .empty-stage:hover .empty-icon {
+      transform: translateY(-4px) scale(1.06);
+      background: var(--red);
+      color: #FFFFFF;
+    }
+    .empty-stage h3 { font-size: 16.5px; font-weight: 700; }
+    .empty-stage p { font-size: 13px; color: var(--muted); max-width: 380px; line-height: 1.5; }
+
+    .stage-inner {
+      position: relative;
+      display: none;
+      max-width: 100%;
+      max-height: 69vh;
+      line-height: 0;
+      animation: fadePop 0.36s var(--spring);
+    }
+    @keyframes fadePop {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .scene-img {
+      display: block;
+      max-width: 100%;
+      max-height: 69vh;
+      width: auto;
+      height: auto;
+      pointer-events: none;
+    }
+
+    .preview-quad {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      overflow: hidden;
+      display: none;
+      z-index: 6;
+      cursor: grab;
+    }
+    .preview-quad:active { cursor: grabbing; }
+    .stage-box.adjust-open .preview-quad { cursor: move; }
+
+    .preview-design-box { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    .preview-design-viewport { position: relative; width: 100%; height: 100%; overflow: hidden; }
+
+    .preview-design-viewport img,
+    .preview-design-viewport video {
+      position: absolute;
+      max-width: none;
+      max-height: none;
+      display: none;
+      pointer-events: none;
+    }
+
+    .preview-notch {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141416;
+      pointer-events: none;
+      display: none;
+      z-index: 8;
+    }
+
+    .preview-dim, .preview-glare, .preview-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+    }
+    .preview-glare {
+      background: linear-gradient(118deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 36%, transparent 40%);
+      opacity: 0;
+    }
+
+    .restore-preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 12;
+      display: none;
+    }
+
+    .overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+
+    .handle {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      margin-left: -9px;
+      margin-top: -9px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid var(--red);
+      cursor: grab;
+      z-index: 20;
+      display: none;
+      transition: transform 0.2s var(--spring), background 0.15s ease;
+    }
+    .handle:hover, .handle.selected { background: var(--red); border-color: #FFFFFF; transform: scale(1.22); }
+
+    .handle-label {
+      position: absolute;
+      top: -19px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--red);
+      padding: 1px 5px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .stage-box.adjust-open .overlay-svg,
+    .stage-box.adjust-open .handle { display: block; }
+
+    .stage-box.pick-mode .overlay-svg,
+    .stage-box.pick-mode .handle,
+    .stage-box.brush-mode .overlay-svg,
+    .stage-box.brush-mode .handle { display: none; }
+
+    .screen-actions {
+      position: absolute;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      z-index: 28;
+      animation: fadePop 0.22s var(--spring);
+    }
+    .screen-actions.visible { display: flex; }
+
+    .sa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .sa-btn:hover { background: #E7E9EE; }
+    .sa-btn.danger { background: var(--red-soft); color: var(--red); }
+    .sa-btn.danger:hover { background: var(--red); color: #FFFFFF; }
+
+    .loupe {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 3px solid var(--red);
+      overflow: hidden;
+      z-index: 30;
+      display: none;
+      pointer-events: none;
+      background: #FFFFFF;
+    }
+    .loupe canvas { width: 100%; height: 100%; display: block; }
+
+    .brush-cursor {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--red);
+      background: rgba(230, 46, 45, 0.14);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      display: none;
+    }
+
+    .stage-pill-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(31, 35, 41, 0.78);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      z-index: 18;
+      white-space: nowrap;
+      pointer-events: none;
+      display: none;
+    }
+
+    .drop-prompt {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--red);
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 18;
+      white-space: nowrap;
+      display: none;
+      transition: transform 0.24s var(--spring), background 0.18s ease;
+    }
+    .drop-prompt:hover {
+      background: var(--red-hover);
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+
+    .side-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .design-row { display: flex; align-items: center; gap: 7px; }
+
+    .thumb-box {
+      position: relative;
+      width: 44px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      border: 1px solid rgba(230, 46, 45, 0.2);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring);
+    }
+    .thumb-box:hover { transform: scale(1.05); }
+    .thumb-box img, .thumb-box video { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+    .video-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .video-controls.visible { display: flex; }
+
+    .fit-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pos-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .slider-row { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-weight: 600; }
+    .slider-head span:last-child { color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--red); cursor: pointer; }
+
+    .drawer {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      animation: drawerIn 0.24s var(--spring);
+    }
+    .drawer.open { display: flex; }
+
+    @keyframes drawerIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+      gap: 8px;
+    }
+
+    .control-row select, .quality-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-row input { accent-color: var(--red); width: 15px; height: 15px; }
+
+    .export-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .export-btn:hover { background: var(--red-hover); transform: translateY(-1.5px); }
+
+    .export-progress {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .export-progress.active { display: flex; }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--red);
+      transition: width 0.12s linear;
+    }
+
+    .export-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .strip-wrap {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 28px 24px;
+    }
+
+    .strip-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+    }
+
+    .strip-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .scene-thumb {
+      position: relative;
+      width: 116px;
+      height: 76px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: #FFFFFF;
+      cursor: pointer;
+      flex-shrink: 0;
+      animation: thumbPop 0.34s var(--spring);
+      transition: transform 0.22s var(--spring), border-color 0.18s ease;
+    }
+    @keyframes thumbPop {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .scene-thumb:hover { transform: translateY(-3px); }
+    .scene-thumb.active { border-color: var(--red); }
+    .scene-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .scene-tag {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      background: rgba(230, 46, 45, 0.92);
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      max-width: 102px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .add-custom-thumb {
+      width: 124px;
+      height: 76px;
+      border-radius: 11px;
+      border: 1.5px dashed rgba(230, 46, 45, 0.45);
+      background: #FFFFFF;
+      color: var(--red);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.22s var(--spring), background 0.18s ease, border-color 0.18s ease;
+    }
+    .add-custom-thumb:hover {
+      border-color: var(--red);
+      background: var(--red-soft);
+      transform: translateY(-2px);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 35, 41, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+      animation: fadePop 0.22s var(--spring);
+    }
+    .modal-backdrop.open { display: grid; }
+
+    .crop-modal {
+      width: 100%;
+      max-width: 780px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .crop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .crop-title { font-size: 16px; font-weight: 700; }
+    .crop-hint { font-size: 12px; color: var(--muted); }
+
+    .crop-stage {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      min-height: 300px;
+      max-height: 60vh;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .crop-img-wrap { position: relative; display: inline-block; line-height: 0; max-width: 100%; max-height: 55vh; }
+    .crop-img-wrap img, .crop-img-wrap video {
+      display: none;
+      max-width: 100%;
+      max-height: 55vh;
+      width: auto;
+      height: auto;
+      pointer-events: none;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid var(--red);
+      box-shadow: 0 0 0 9999px rgba(20, 22, 26, 0.48);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--red);
+      border-radius: 50%;
+    }
+    .crop-handle.tl { left: -7px; top: -7px; cursor: nwse-resize; }
+    .crop-handle.tr { right: -7px; top: -7px; cursor: nesw-resize; }
+    .crop-handle.br { right: -7px; bottom: -7px; cursor: nwse-resize; }
+    .crop-handle.bl { left: -7px; bottom: -7px; cursor: nesw-resize; }
+
+    .crop-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-dot">M</div>
+      <span>Mockup Studio</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-outline" id="addCustomNavBtn" type="button">+ Add Mockup</button>
+      <button class="btn-red" id="importNavBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Add Image or Video
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-box" id="stageBox">
+      <div class="empty-stage" id="emptyStage" role="button" tabindex="0">
+        <div class="empty-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="13" rx="3"/>
+            <path d="M12 8v5M9.5 10.5H14.5"/>
+            <path d="M8 20h8"/>
+          </svg>
+        </div>
+        <h3>1. Add your mockup photo</h3>
+        <p>Click here or drop any mockup image (Monitor, MacBook, iPhone, iPad). Supports both images &amp; videos inside the screen.</p>
+      </div>
+
+      <div class="stage-inner" id="stageInner">
+        <img id="sceneImg" class="scene-img" alt="Custom device mockup" />
+
+        <div class="preview-quad" id="previewQuad">
+          <div class="preview-design-box" id="previewDesignBox">
+            <div class="preview-design-viewport" id="previewDesignViewport">
+              <img id="designImg" alt="" />
+              <video id="designVideo" loop muted playsinline autoplay></video>
+            </div>
+          </div>
+          <div class="preview-notch" id="previewNotch"></div>
+          <div class="preview-dim" id="previewDim"></div>
+          <div class="preview-glare" id="previewGlare"></div>
+          <div class="preview-shadow" id="previewShadow"></div>
+        </div>
+
+        <div class="screen-actions" id="screenActions">
+          <button class="sa-btn" id="cropScreenPillBtn" type="button">Crop</button>
+          <button class="sa-btn" id="replaceScreenBtn" type="button">Replace</button>
+          <button class="sa-btn danger" id="deleteScreenBtn" type="button">Delete</button>
+        </div>
+
+        <canvas class="restore-preview" id="restorePreview"></canvas>
+
+        <svg class="overlay-svg" id="overlaySvg">
+          <polygon id="quadPoly" fill="rgba(230, 46, 45, 0.08)" stroke="#E62E2D" stroke-width="1.8" stroke-dasharray="5 4" />
+        </svg>
+
+        <div class="handle" data-idx="0"><span class="handle-label">TL</span></div>
+        <div class="handle" data-idx="1"><span class="handle-label">TR</span></div>
+        <div class="handle" data-idx="2"><span class="handle-label">BR</span></div>
+        <div class="handle" data-idx="3"><span class="handle-label">BL</span></div>
+      </div>
+
+      <div class="loupe" id="loupe"><canvas id="loupeCanvas" width="112" height="112"></canvas></div>
+      <div class="brush-cursor" id="brushCursor"></div>
+      <div class="stage-pill-hint" id="dragHint">Drag inside screen to slide • Click for Crop / Replace / Delete</div>
+      <div class="drop-prompt" id="dropPrompt">2. Click or drop your image or video</div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="side-card">
+        <div class="card-title">
+          <span id="deviceName">Your Design</span>
+          <span class="card-sub" id="deviceRes">Image or Video</span>
+        </div>
+
+        <div class="design-row">
+          <div class="thumb-box" id="designThumbBox" title="Click to add or replace image/video">
+            <span>UI</span>
+            <img id="designThumbImg" alt="" />
+            <video id="designThumbVideo" loop muted playsinline autoplay></video>
+          </div>
+          <button class="btn-outline" id="importSideBtn" type="button" style="flex:1;">Add Media</button>
+          <button class="btn-outline" id="openCropBtn" type="button" style="display:none;">Crop</button>
+          <button class="btn-danger-soft" id="clearDesignBtn" type="button" style="display:none;">Delete</button>
+        </div>
+
+        <div class="video-controls" id="videoControls">
+          <div style="display:flex;gap:6px;">
+            <button class="btn-outline" id="playPauseBtn" type="button" style="padding:5px 10px;font-size:12px;">Pause</button>
+            <button class="btn-outline" id="muteToggleBtn" type="button" style="padding:5px 10px;font-size:12px;">Muted</button>
+          </div>
+          <span id="videoTimeLabel">0:00</span>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="card-title">
+          <span>How should it fit?</span>
+          <span class="card-sub">Drag inside screen</span>
+        </div>
+
+        <div class="fit-choices">
+          <button class="btn-outline active" id="coverFitBtn" type="button">Fill Screen</button>
+          <button class="btn-outline" id="containFitBtn" type="button">Fit Whole Media</button>
+        </div>
+
+        <div class="pos-pills">
+          <button class="btn-outline" id="snapTopBtn" type="button">Top</button>
+          <button class="btn-outline" id="snapCenterBtn" type="button">Center</button>
+          <button class="btn-outline" id="snapBottomBtn" type="button">Bottom</button>
+        </div>
+
+        <div class="btn-grid-2">
+          <button class="btn-outline" id="tiltedFitBtn" type="button">Fit Tilted Screen</button>
+          <button class="btn-outline" id="autoFitBtn" type="button">✦ Auto-Fit</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>Zoom</span><span id="zoomVal">100%</span></div>
+          <input type="range" id="zoomSlider" min="1" max="2.5" step="0.02" value="1" />
+        </div>
+
+        <button class="btn-outline" id="moreOptionsBtn" type="button">
+          More Options (Notch, Radius &amp; Look)
+        </button>
+
+        <div class="drawer" id="moreDrawer">
+          <div class="btn-grid-2">
+            <button class="btn-outline" id="clickFitBtn" type="button">Click Screen</button>
+            <button class="btn-outline active" id="modeBtn" type="button">Straight (90°)</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Corner Roundness</span><span id="radiusVal">0px</span></div>
+            <input type="range" id="radiusSlider" min="0" max="60" step="1" value="0" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Space Below Notch</span><span id="topPadVal">0%</span></div>
+            <input type="range" id="topPadSlider" min="0" max="12" step="0.2" value="0" />
+          </div>
+
+          <div class="control-row">
+            <span>Empty Side Color</span>
+            <select id="bgMode">
+              <option value="auto">Auto-Match</option>
+              <option value="white">White</option>
+              <option value="black">Black</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <span>Device Notch</span>
+            <select id="cutoutPreset">
+              <option value="none">None</option>
+              <option value="macbook">MacBook Notch</option>
+              <option value="iphone">iPhone Notch</option>
+              <option value="island">Dynamic Island</option>
+            </select>
+          </div>
+
+          <label class="toggle-row">
+            <span>Keep Photo’s Top Notch</span>
+            <input type="checkbox" id="autoNotchChk" />
+          </label>
+
+          <div class="btn-grid-2">
+            <button class="btn-outline" id="brushBtn" type="button">Restore Brush</button>
+            <button class="btn-outline" id="clearMaskBtn" type="button">Clear Brush</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Brightness</span><span id="dimVal">98%</span></div>
+            <input type="range" id="dimSlider" min="0.75" max="1.00" step="0.01" value="0.98" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Glass Glare</span><span id="glareVal">6%</span></div>
+            <input type="range" id="glareSlider" min="0" max="0.5" step="0.02" value="0.06" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Edge Shadow</span><span id="shadowVal">0%</span></div>
+            <input type="range" id="shadowSlider" min="0" max="0.5" step="0.02" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <select class="quality-select" id="qualityMode">
+          <option value="native">Best Quality (Full HD)</option>
+          <option value="4k">Ultra HD (2400px wide)</option>
+          <option value="1x">Standard Resolution</option>
+        </select>
+
+        <button class="export-btn" id="exportBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="exportBtnLabel">Download HD Image</span>
+        </button>
+
+        <div class="export-progress" id="exportProgress">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <button class="btn-outline" id="stopRecordBtn" type="button" style="padding:6px 10px;font-size:12px;">Stop &amp; Save Video Now</button>
+        </div>
+
+        <div class="export-note" id="exportBadge">Add your mockup and image or video to download.</div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="strip-wrap">
+    <div class="strip-bar" id="stripBar">
+      <span class="strip-label">My Mockups</span>
+      <button class="add-custom-thumb" id="addCustomStripBtn" type="button">
+        <span style="font-size:18px;line-height:1;">+</span>
+        <span>Add Mockup</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="cropModal">
+    <div class="crop-modal">
+      <div class="crop-head">
+        <span class="crop-title">Crop to Fit Screen</span>
+        <span class="crop-hint">Drag the red box over the area you want on screen</span>
+      </div>
+
+      <div class="crop-stage">
+        <div class="crop-img-wrap">
+          <img id="cropSourceImg" alt="" />
+          <video id="cropSourceVideo" loop muted playsinline autoplay></video>
+          <div class="crop-box" id="cropBox">
+            <div class="crop-handle tl" data-corner="tl"></div>
+            <div class="crop-handle tr" data-corner="tr"></div>
+            <div class="crop-handle br" data-corner="br"></div>
+            <div class="crop-handle bl" data-corner="bl"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="crop-footer">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-outline active" id="cropLockBtn" type="button">Match Screen Shape</button>
+          <button class="btn-outline" id="cropResetBtn" type="button">Reset</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-outline" id="cropCancelBtn" type="button">Cancel</button>
+          <button class="btn-red" id="cropApplyBtn" type="button">Apply Crop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="designInput" class="sr-file-input" accept="image/*,video/*" />
+  <input type="file" id="customMockupInput" class="sr-file-input" accept="image/*" />
+
+  <script>
+    const stageBox = document.getElementById('stageBox');
+    const emptyStage = document.getElementById('emptyStage');
+    const stageInner = document.getElementById('stageInner');
+    const sceneImg = document.getElementById('sceneImg');
+    const previewQuad = document.getElementById('previewQuad');
+    const previewDesignBox = document.getElementById('previewDesignBox');
+    const designImg = document.getElementById('designImg');
+    const designVideo = document.getElementById('designVideo');
+    const previewNotch = document.getElementById('previewNotch');
+    const previewDim = document.getElementById('previewDim');
+    const previewGlare = document.getElementById('previewGlare');
+    const previewShadow = document.getElementById('previewShadow');
+    const restorePreview = document.getElementById('restorePreview');
+    const dropPrompt = document.getElementById('dropPrompt');
+    const dragHint = document.getElementById('dragHint');
+    const overlaySvg = document.getElementById('overlaySvg');
+    const quadPoly = document.getElementById('quadPoly');
+    const handles = Array.from(document.querySelectorAll('.handle'));
+    const screenActions = document.getElementById('screenActions');
+    const cropScreenPillBtn = document.getElementById('cropScreenPillBtn');
+    const replaceScreenBtn = document.getElementById('replaceScreenBtn');
+    const deleteScreenBtn = document.getElementById('deleteScreenBtn');
+    const loupe = document.getElementById('loupe');
+    const loupeCanvas = document.getElementById('loupeCanvas');
+    const brushCursor = document.getElementById('brushCursor');
+
+    const deviceName = document.getElementById('deviceName');
+    const deviceRes = document.getElementById('deviceRes');
+    const designThumbBox = document.getElementById('designThumbBox');
+    const designThumbImg = document.getElementById('designThumbImg');
+    const designThumbVideo = document.getElementById('designThumbVideo');
+    const importSideBtn = document.getElementById('importSideBtn');
+    const openCropBtn = document.getElementById('openCropBtn');
+    const clearDesignBtn = document.getElementById('clearDesignBtn');
+
+    const videoControls = document.getElementById('videoControls');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const muteToggleBtn = document.getElementById('muteToggleBtn');
+    const videoTimeLabel = document.getElementById('videoTimeLabel');
+
+    const coverFitBtn = document.getElementById('coverFitBtn');
+    const containFitBtn = document.getElementById('containFitBtn');
+    const snapTopBtn = document.getElementById('snapTopBtn');
+    const snapCenterBtn = document.getElementById('snapCenterBtn');
+    const snapBottomBtn = document.getElementById('snapBottomBtn');
+    const tiltedFitBtn = document.getElementById('tiltedFitBtn');
+    const autoFitBtn = document.getElementById('autoFitBtn');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomVal = document.getElementById('zoomVal');
+
+    const moreOptionsBtn = document.getElementById('moreOptionsBtn');
+    const moreDrawer = document.getElementById('moreDrawer');
+    const clickFitBtn = document.getElementById('clickFitBtn');
+    const modeBtn = document.getElementById('modeBtn');
+
+    const topPadSlider = document.getElementById('topPadSlider');
+    const topPadVal = document.getElementById('topPadVal');
+    const bgMode = document.getElementById('bgMode');
+    const radiusSlider = document.getElementById('radiusSlider');
+    const radiusVal = document.getElementById('radiusVal');
+    const cutoutPreset = document.getElementById('cutoutPreset');
+    const autoNotchChk = document.getElementById('autoNotchChk');
+    const brushBtn = document.getElementById('brushBtn');
+    const clearMaskBtn = document.getElementById('clearMaskBtn');
+    const dimSlider = document.getElementById('dimSlider');
+    const dimVal = document.getElementById('dimVal');
+    const glareSlider = document.getElementById('glareSlider');
+    const glareVal = document.getElementById('glareVal');
+    const shadowSlider = document.getElementById('shadowSlider');
+    const shadowVal = document.getElementById('shadowVal');
+    const qualityMode = document.getElementById('qualityMode');
+    const exportBtn = document.getElementById('exportBtn');
+    const exportBtnLabel = document.getElementById('exportBtnLabel');
+    const exportProgress = document.getElementById('exportProgress');
+    const progressFill = document.getElementById('progressFill');
+    const stopRecordBtn = document.getElementById('stopRecordBtn');
+    const exportBadge = document.getElementById('exportBadge');
+
+    const stripBar = document.getElementById('stripBar');
+    const addCustomStripBtn = document.getElementById('addCustomStripBtn');
+    const designInput = document.getElementById('designInput');
+    const customMockupInput = document.getElementById('customMockupInput');
+
+    const cropModal = document.getElementById('cropModal');
+    const cropSourceImg = document.getElementById('cropSourceImg');
+    const cropSourceVideo = document.getElementById('cropSourceVideo');
+    const cropBox = document.getElementById('cropBox');
+    const cropLockBtn = document.getElementById('cropLockBtn');
+    const cropResetBtn = document.getElementById('cropResetBtn');
+    const cropCancelBtn = document.getElementById('cropCancelBtn');
+    const cropApplyBtn = document.getElementById('cropApplyBtn');
+
+    document.addEventListener('pointerdown', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const circle = document.createElement('span');
+      circle.className = 'ripple';
+      circle.style.width = circle.style.height = size + 'px';
+      circle.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      circle.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 500);
+    });
+
+    const templates = [];
+    let activeTemplateId = null;
+    let hasDesign = false;
+    let isVideoDesign = false;
+    let screenSelected = false;
+    let fitMode = 'cover';
+    let posX = 50;
+    let posY = 0;
+    let adjustOpen = false;
+    let pickMode = false;
+    let brushMode = false;
+    let rectLock = true;
+    let selectedCorner = 0;
+    let autoDesignBg = '#ffffff';
+    let designCrop = { x: 0, y: 0, w: 1, h: 1 };
+    let activeRecorderAbort = null;
+
+    const brushMaskCanvas = document.createElement('canvas');
+    brushMaskCanvas.width = 1200;
+    brushMaskCanvas.height = 900;
+
+    function getActiveTemplate() {
+      return templates.find(t => t.id === activeTemplateId) || null;
+    }
+
+    function getDesignMediaEl() {
+      return isVideoDesign ? designVideo : designImg;
+    }
+
+    function getDesignNaturalSize() {
+      if (isVideoDesign) {
+        return { w: designVideo.videoWidth || 0, h: designVideo.videoHeight || 0 };
+      }
+      return { w: designImg.naturalWidth || 0, h: designImg.naturalHeight || 0 };
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function getMockupScreenAspect() {
+      const tpl = getActiveTemplate();
+      if (!tpl) return 16 / 9;
+      const topW = Math.hypot((tpl.corners[1].x - tpl.corners[0].x) * tpl.w, (tpl.corners[1].y - tpl.corners[0].y) * tpl.h);
+      const botW = Math.hypot((tpl.corners[2].x - tpl.corners[3].x) * tpl.w, (tpl.corners[2].y - tpl.corners[3].y) * tpl.h);
+      const leftH = Math.hypot((tpl.corners[3].x - tpl.corners[0].x) * tpl.w, (tpl.corners[3].y - tpl.corners[0].y) * tpl.h);
+      const rightH = Math.hypot((tpl.corners[2].x - tpl.corners[1].x) * tpl.w, (tpl.corners[2].y - tpl.corners[1].y) * tpl.h);
+      const padFrac = 1 - parseFloat(topPadSlider.value) / 100;
+      const sw = Math.max(10, Math.max(topW, botW));
+      const sh = Math.max(10, Math.max(leftH, rightH) * padFrac);
+      return sw / sh;
+    }
+
+    function bilerpQuad(quad, u, v) {
+      const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      return lerp(lerp(quad[0], quad[1], u), lerp(quad[3], quad[2], u), v);
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad); ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    function computeDesignPlacement(boxW, boxH, srcW, srcH) {
+      const zoom = parseFloat(zoomSlider.value);
+      const px = posX / 100;
+      const py = posY / 100;
+      const baseScale = fitMode === 'cover'
+        ? Math.max(boxW / srcW, boxH / srcH)
+        : Math.min(boxW / srcW, boxH / srcH);
+      const scale = baseScale * zoom;
+      const scaledW = srcW * scale;
+      const scaledH = srcH * scale;
+      const dx = (boxW - scaledW) * px;
+      const dy = (boxH - scaledH) * py;
+      return { dx, dy, scaledW, scaledH, scale };
+    }
+
+    coverFitBtn.addEventListener('click', () => {
+      fitMode = 'cover';
+      coverFitBtn.classList.add('active');
+      containFitBtn.classList.remove('active');
+      updatePreview();
+    });
+
+    containFitBtn.addEventListener('click', () => {
+      fitMode = 'contain';
+      containFitBtn.classList.add('active');
+      coverFitBtn.classList.remove('active');
+      updatePreview();
+    });
+
+    snapTopBtn.addEventListener('click', () => { posX = 50; posY = 0; updatePreview(); });
+    snapCenterBtn.addEventListener('click', () => { posX = 50; posY = 50; updatePreview(); });
+    snapBottomBtn.addEventListener('click', () => { posX = 50; posY = 100; updatePreview(); });
+
+    moreOptionsBtn.addEventListener('click', () => {
+      moreDrawer.classList.toggle('open');
+      moreOptionsBtn.classList.toggle('active', moreDrawer.classList.contains('open'));
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (!isVideoDesign) return;
+      if (designVideo.paused) { designVideo.play(); playPauseBtn.textContent = 'Pause'; }
+      else { designVideo.pause(); playPauseBtn.textContent = 'Play'; }
+    });
+
+    muteToggleBtn.addEventListener('click', () => {
+      if (!isVideoDesign) return;
+      designVideo.muted = !designVideo.muted;
+      muteToggleBtn.textContent = designVideo.muted ? 'Muted' : 'Sound On';
+    });
+
+    designVideo.addEventListener('timeupdate', () => {
+      if (isVideoDesign) {
+        videoTimeLabel.textContent = `${formatTime(designVideo.currentTime)} / ${formatTime(designVideo.duration)}`;
+      }
+    });
+
+    // =========================================================
+    // VISUAL CROP MODAL (Image & Video)
+    // =========================================================
+    let cropLockRatio = true;
+    let tempCrop = { x: 0, y: 0, w: 1, h: 1 };
+    let cropDrag = null;
+
+    function getCropMediaEl() {
+      return isVideoDesign ? cropSourceVideo : cropSourceImg;
+    }
+
+    function getDefaultMatchedCrop() {
+      const { w: nw, h: nh } = getDesignNaturalSize();
+      if (!nw || !nh) return { x: 0, y: 0, w: 1, h: 1 };
+      const imgAspect = nw / nh;
+      const screenAspect = getMockupScreenAspect();
+      if (imgAspect > screenAspect) {
+        const w = Math.min(1, screenAspect / imgAspect);
+        return { x: (1 - w) / 2, y: 0, w, h: 1 };
+      } else {
+        const h = Math.min(1, imgAspect / screenAspect);
+        return { x: 0, y: 0, w: 1, h };
+      }
+    }
+
+    function renderCropBox() {
+      const el = getCropMediaEl();
+      const w = el.clientWidth, h = el.clientHeight;
+      if (!w || !h) return;
+      cropBox.style.left = (tempCrop.x * w) + 'px';
+      cropBox.style.top = (tempCrop.y * h) + 'px';
+      cropBox.style.width = (tempCrop.w * w) + 'px';
+      cropBox.style.height = (tempCrop.h * h) + 'px';
+    }
+
+    function openCropModal() {
+      const { w: nw } = getDesignNaturalSize();
+      if (!hasDesign || !nw) return;
+      const isUncropped = designCrop.x === 0 && designCrop.y === 0 && designCrop.w === 1 && designCrop.h === 1;
+      tempCrop = isUncropped ? getDefaultMatchedCrop() : { ...designCrop };
+
+      if (isVideoDesign) {
+        cropSourceImg.style.display = 'none';
+        cropSourceVideo.style.display = 'block';
+        cropSourceVideo.onloadedmetadata = () => renderCropBox();
+        cropSourceVideo.src = designVideo.src;
+        cropSourceVideo.play().catch(() => {});
+      } else {
+        cropSourceVideo.style.display = 'none';
+        cropSourceVideo.pause();
+        cropSourceImg.style.display = 'block';
+        cropSourceImg.onload = () => renderCropBox();
+        cropSourceImg.src = designImg.src;
+      }
+
+      cropModal.classList.add('open');
+      requestAnimationFrame(renderCropBox);
+    }
+
+    function closeCropModal() {
+      cropModal.classList.remove('open');
+      cropSourceVideo.pause();
+    }
+
+    [openCropBtn, cropScreenPillBtn].forEach(el => {
+      el.addEventListener('click', e => { e.stopPropagation(); openCropModal(); });
+    });
+
+    cropLockBtn.addEventListener('click', () => {
+      cropLockRatio = !cropLockRatio;
+      cropLockBtn.classList.toggle('active', cropLockRatio);
+      if (cropLockRatio) { tempCrop = getDefaultMatchedCrop(); renderCropBox(); }
+    });
+
+    cropResetBtn.addEventListener('click', () => {
+      tempCrop = cropLockRatio ? getDefaultMatchedCrop() : { x: 0, y: 0, w: 1, h: 1 };
+      renderCropBox();
+    });
+
+    cropCancelBtn.addEventListener('click', closeCropModal);
+
+    cropApplyBtn.addEventListener('click', () => {
+      designCrop = { ...tempCrop };
+      posX = 50; posY = 50; zoomSlider.value = 1;
+      screenSelected = false;
+      closeCropModal();
+      updatePreview();
+    });
+
+    cropBox.addEventListener('pointerdown', e => {
+      const handleEl = e.target.closest('.crop-handle');
+      const rect = getCropMediaEl().getBoundingClientRect();
+      cropBox.setPointerCapture(e.pointerId);
+      if (handleEl) {
+        cropDrag = { type: handleEl.dataset.corner, w: rect.width, h: rect.height, left: rect.left, top: rect.top, startCrop: { ...tempCrop } };
+      } else {
+        cropDrag = { type: 'move', w: rect.width, h: rect.height, startX: e.clientX, startY: e.clientY, startCrop: { ...tempCrop } };
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!cropDrag) return;
+      const cw = cropDrag.w, ch = cropDrag.h, sc = cropDrag.startCrop;
+      if (cropDrag.type === 'move') {
+        const dx = (e.clientX - cropDrag.startX) / cw, dy = (e.clientY - cropDrag.startY) / ch;
+        tempCrop.x = Math.min(1 - sc.w, Math.max(0, sc.x + dx));
+        tempCrop.y = Math.min(1 - sc.h, Math.max(0, sc.y + dy));
+        renderCropBox();
+        return;
+      }
+
+      const mx = Math.min(cw, Math.max(0, e.clientX - cropDrag.left));
+      const my = Math.min(ch, Math.max(0, e.clientY - cropDrag.top));
+      const c = cropDrag.type;
+      const ax = (c === 'tl' || c === 'bl') ? (sc.x + sc.w) * cw : sc.x * cw;
+      const ay = (c === 'tl' || c === 'tr') ? (sc.y + sc.h) * ch : sc.y * ch;
+      const signX = (c === 'tl' || c === 'bl') ? -1 : 1;
+      const signY = (c === 'tl' || c === 'tr') ? -1 : 1;
+      const maxAvailW = signX < 0 ? ax : (cw - ax), maxAvailH = signY < 0 ? ay : (ch - ay);
+
+      let bw = Math.max(36, Math.min(maxAvailW, signX * (mx - ax)));
+      let bh = Math.max(36, Math.min(maxAvailH, signY * (my - ay)));
+      if (cropLockRatio) {
+        const screenAspect = getMockupScreenAspect();
+        bh = bw / screenAspect;
+        if (bh > maxAvailH) { bh = maxAvailH; bw = bh * screenAspect; }
+      }
+      const x0 = signX < 0 ? ax - bw : ax, y0 = signY < 0 ? ay - bh : ay;
+      tempCrop = { x: x0 / cw, y: y0 / ch, w: bw / cw, h: bh / ch };
+      renderCropBox();
+    });
+
+    window.addEventListener('pointerup', () => { cropDrag = null; });
+
+    // =========================================================
+    // AUTO-FIT DETECTOR
+    // =========================================================
+    function fitLineRANSAC(points, isHorizontal) {
+      if (points.length < 4) return null;
+      let bestScore = -1, bestModel = null;
+      const iters = Math.min(90, points.length * 2), tol = 3.0;
+
+      for (let k = 0; k < iters; k++) {
+        const p1 = points[Math.floor((k * 17) % points.length)];
+        const p2 = points[Math.floor((k * 31 + 5) % points.length)];
+        if (p1 === p2) continue;
+
+        let a, b;
+        if (isHorizontal) {
+          if (Math.abs(p2.x - p1.x) < 6) continue;
+          a = (p2.y - p1.y) / (p2.x - p1.x);
+          if (Math.abs(a) > 0.35) continue;
+          b = p1.y - a * p1.x;
+        } else {
+          if (Math.abs(p2.y - p1.y) < 6) continue;
+          a = (p2.x - p1.x) / (p2.y - p1.y);
+          if (Math.abs(a) > 0.35) continue;
+          b = p1.x - a * p1.y;
+        }
+
+        let inliers = 0;
+        for (const pt of points) {
+          const err = isHorizontal ? Math.abs(pt.y - (a * pt.x + b)) : Math.abs(pt.x - (a * pt.y + b));
+          if (err <= tol) inliers++;
+        }
+        if (inliers > bestScore) { bestScore = inliers; bestModel = { a, b }; }
+      }
+      if (!bestModel) return null;
+
+      const inliers = points.filter(pt => (isHorizontal ? Math.abs(pt.y - (bestModel.a * pt.x + bestModel.b)) : Math.abs(pt.x - (bestModel.a * pt.y + bestModel.b))) <= tol);
+      if (inliers.length < 3) return bestModel;
+
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (const pt of inliers) {
+        const u = isHorizontal ? pt.x : pt.y, v = isHorizontal ? pt.y : pt.x;
+        sx += u; sy += v; sxx += u * u; sxy += u * v;
+      }
+      const n = inliers.length, denom = n * sxx - sx * sx;
+      if (Math.abs(denom) < 1e-6) return bestModel;
+      const a = (n * sxy - sx * sy) / denom;
+      return { a, b: (sy - a * sx) / n };
+    }
+
+    function detectScreenFromSeed(imgEl, normX, normY) {
+      if (!imgEl || !imgEl.naturalWidth) return null;
+      const AW = 560;
+      const AH = Math.max(180, Math.round(AW * (imgEl.naturalHeight / imgEl.naturalWidth)));
+      const c = document.createElement('canvas'); c.width = AW; c.height = AH;
+      c.getContext('2d').drawImage(imgEl, 0, 0, AW, AH);
+      const data = c.getContext('2d').getImageData(0, 0, AW, AH).data;
+
+      const lum = new Float32Array(AW * AH);
+      const sat = new Float32Array(AW * AH);
+      for (let i = 0; i < AW * AH; i++) {
+        const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+        lum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+        sat[i] = Math.max(r, g, b) - Math.min(r, g, b);
+      }
+
+      let sx = Math.min(AW - 2, Math.max(1, Math.round(normX * AW)));
+      let sy = Math.min(AH - 2, Math.max(1, Math.round(normY * AH)));
+      let bestSeedLum = lum[sy * AW + sx];
+      for (let dy = -16; dy <= 16; dy += 2) {
+        for (let dx = -16; dx <= 16; dx += 2) {
+          const yy = Math.min(AH - 2, Math.max(1, sy + dy));
+          const xx = Math.min(AW - 2, Math.max(1, sx + dx));
+          if (lum[yy * AW + xx] > bestSeedLum) { bestSeedLum = lum[yy * AW + xx]; sx = xx; sy = yy; }
+        }
+      }
+      if (bestSeedLum < 70) return null;
+
+      function isBezel(idx) { return lum[idx] < 64 && sat[idx] < 32; }
+
+      function castRay(startX, startY, dx, dy, maxDist) {
+        for (let step = 1; step < maxDist; step++) {
+          const x = Math.round(startX + dx * step), y = Math.round(startY + dy * step);
+          if (x <= 1 || x >= AW - 2 || y <= 1 || y >= AH - 2) return null;
+          if (isBezel(y * AW + x)) {
+            let bezelRun = 0;
+            for (let k = 0; k < 4; k++) {
+              const bx = Math.round(startX + dx * (step + k)), by = Math.round(startY + dy * (step + k));
+              if (bx > 0 && bx < AW - 1 && by > 0 && by < AH - 1 && lum[by * AW + bx] < 72) bezelRun++;
+            }
+            if (bezelRun < 2) continue;
+
+            let brightRun = 0, screenReturns = false;
+            for (let ahead = 2; ahead <= 34; ahead++) {
+              const ax = Math.round(startX + dx * (step + ahead)), ay = Math.round(startY + dy * (step + ahead));
+              if (ax <= 0 || ax >= AW - 1 || ay <= 0 || ay >= AH - 1) break;
+              if (lum[ay * AW + ax] > 185) {
+                brightRun++;
+                if (brightRun >= 5) { screenReturns = true; break; }
+              } else { brightRun = 0; }
+            }
+            if (!screenReturns) return { x: x - dx, y: y - dy };
+          }
+        }
+        return null;
+      }
+
+      const leftBound = castRay(sx, sy, -1, 0, AW), rightBound = castRay(sx, sy, 1, 0, AW);
+      const topBound = castRay(sx, sy, 0, -1, AH), botBound = castRay(sx, sy, 0, 1, AH);
+      if (!leftBound || !rightBound || !topBound || !botBound) return null;
+
+      const cx = Math.round((leftBound.x + rightBound.x) / 2), cy = Math.round((topBound.y + botBound.y) / 2);
+      const spanW = rightBound.x - leftBound.x, spanH = botBound.y - topBound.y;
+      if (spanW < AW * 0.14 || spanH < AH * 0.12) return null;
+
+      const topPts = [], botPts = [], leftPts = [], rightPts = [];
+      for (let i = -16; i <= 16; i++) {
+        const rx = Math.round(cx + (i / 36) * spanW);
+        if (rx > leftBound.x + 8 && rx < rightBound.x - 8) {
+          const t = castRay(rx, cy, 0, -1, AH), b = castRay(rx, cy, 0, 1, AH);
+          if (t) topPts.push(t);
+          if (b) botPts.push(b);
+        }
+        const ry = Math.round(cy + (i / 36) * spanH);
+        if (ry > topBound.y + 8 && ry < botBound.y - 8) {
+          const l = castRay(cx, ry, -1, 0, AW), r = castRay(cx, ry, 1, 0, AW);
+          if (l) leftPts.push(l);
+          if (r) rightPts.push(r);
+        }
+      }
+
+      const tLine = fitLineRANSAC(topPts, true), bLine = fitLineRANSAC(botPts, true);
+      const lLine = fitLineRANSAC(leftPts, false), rLine = fitLineRANSAC(rightPts, false);
+      if (!tLine || !bLine || !lLine || !rLine) return null;
+      if (Math.abs(tLine.a - bLine.a) > 0.18 || Math.abs(lLine.a - rLine.a) > 0.18) return null;
+
+      const intersect = (hL, vL) => {
+        const d = 1 - hL.a * vL.a;
+        if (Math.abs(d) < 1e-5) return null;
+        const y = (hL.a * vL.b + hL.b) / d, x = vL.a * y + vL.b;
+        return { x: Math.min(1, Math.max(0, x / AW)), y: Math.min(1, Math.max(0, y / AH)) };
+      };
+
+      const tl = intersect(tLine, lLine), tr = intersect(tLine, rLine);
+      const br = intersect(bLine, rLine), bl = intersect(bLine, lLine);
+      if (!tl || !tr || !br || !bl) return null;
+
+      const area = (spanW * spanH) / (AW * AH);
+      if (area < 0.04 || area > 0.90) return null;
+
+      const maxTilt = Math.max(Math.abs(tl.y - tr.y), Math.abs(bl.y - br.y), Math.abs(tl.x - bl.x), Math.abs(tr.x - br.x));
+      return { quad: [tl, tr, br, bl], isStraight: maxTilt < 0.014, area };
+    }
+
+    function runAutoFitOnTemplate(tpl, seedX, seedY) {
+      if (!tpl) return false;
+      const seeds = seedX !== undefined
+        ? [[seedX, seedY]]
+        : [[0.36, 0.48], [0.64, 0.48], [0.5, 0.45], [0.5, 0.55], [0.5, 0.36]];
+      let best = null;
+      for (const [sx, sy] of seeds) {
+        const res = detectScreenFromSeed(tpl.imgEl, sx, sy);
+        if (res && (!best || res.area > best.area)) best = res;
+      }
+      if (!best) return false;
+
+      tpl.corners = best.quad;
+      if (best.isStraight) {
+        const minX = Math.min(...tpl.corners.map(c => c.x)), maxX = Math.max(...tpl.corners.map(c => c.x));
+        const minY = Math.min(...tpl.corners.map(c => c.y)), maxY = Math.max(...tpl.corners.map(c => c.y));
+        tpl.corners = [{ x: minX, y: minY }, { x: maxX, y: minY }, { x: maxX, y: maxY }, { x: minX, y: maxY }];
+        rectLock = true;
+      } else {
+        rectLock = false;
+      }
+      modeBtn.textContent = rectLock ? 'Straight (90°)' : 'Free Persp';
+      modeBtn.classList.toggle('active', rectLock);
+      updatePreview();
+      return true;
+    }
+
+    // =========================================================
+    // MOCKUP STRIP & SELECTION
+    // =========================================================
+    function buildThumbnails() {
+      stripBar.querySelectorAll('.scene-thumb').forEach(el => el.remove());
+
+      templates.forEach(tpl => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scene-thumb' + (tpl.id === activeTemplateId ? ' active' : '');
+        btn.dataset.id = tpl.id;
+
+        const img = document.createElement('img');
+        img.src = tpl.src; img.alt = tpl.name;
+        const tag = document.createElement('span');
+        tag.className = 'scene-tag'; tag.textContent = tpl.name;
+
+        btn.appendChild(img); btn.appendChild(tag);
+        btn.addEventListener('click', () => selectTemplate(tpl.id));
+        stripBar.insertBefore(btn, addCustomStripBtn);
+      });
+    }
+
+    function selectTemplate(id) {
+      activeTemplateId = id;
+      const tpl = getActiveTemplate();
+      if (!tpl) return;
+
+      stripBar.querySelectorAll('.scene-thumb').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+
+      emptyStage.style.display = 'none';
+      stageInner.style.display = 'inline-block';
+
+      topPadSlider.value = tpl.topPad || 0;
+      radiusSlider.value = tpl.radius || 0;
+      cutoutPreset.value = tpl.cutout || 'none';
+      dimSlider.value = tpl.dim ?? 0.98;
+      glareSlider.value = tpl.glare ?? 0.06;
+      shadowSlider.value = tpl.shadow ?? 0;
+
+      screenSelected = false;
+      if (tpl.autoFailed) {
+        rectLock = false;
+        adjustOpen = true;
+        stageBox.classList.add('adjust-open');
+        tiltedFitBtn.classList.add('active');
+        modeBtn.textContent = 'Free Persp';
+        modeBtn.classList.remove('active');
+      } else {
+        adjustOpen = false;
+        stageBox.classList.remove('adjust-open');
+        tiltedFitBtn.classList.remove('active');
+      }
+
+      sceneImg.onload = () => {
+        brushMaskCanvas.width = 1400;
+        brushMaskCanvas.height = Math.round(1400 * (tpl.h / tpl.w));
+        updatePreview();
+      };
+      sceneImg.src = tpl.src;
+    }
+
+    function positionScreenActions() {
+      const tpl = getActiveTemplate();
+      if (!tpl || !hasDesign || !screenSelected || !sceneImg.clientWidth) {
+        screenActions.classList.remove('visible');
+        return;
+      }
+      const stageW = sceneImg.clientWidth, stageH = sceneImg.clientHeight;
+      const centerX = ((tpl.corners[0].x + tpl.corners[1].x) / 2) * stageW;
+      const topY = Math.min(tpl.corners[0].y, tpl.corners[1].y) * stageH;
+      const placedTop = topY > 54 ? topY - 46 : topY + 12;
+
+      screenActions.style.left = Math.min(stageW - 115, Math.max(115, centerX)) + 'px';
+      screenActions.style.top = Math.max(8, placedTop) + 'px';
+      screenActions.classList.add('visible');
+    }
+
+    function solveHomography(src, dst) {
+      const A = [], b = [];
+      for (let i = 0; i < 4; i++) {
+        const sx = src[i].x, sy = src[i].y, dx = dst[i].x, dy = dst[i].y;
+        A.push([sx, sy, 1, 0, 0, 0, -sx * dx, -sy * dx]); b.push(dx);
+        A.push([0, 0, 0, sx, sy, 1, -sx * dy, -sy * dy]); b.push(dy);
+      }
+      const n = 8;
+      for (let col = 0; col < n; col++) {
+        let maxRow = col;
+        for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[maxRow][col])) maxRow = r;
+        [A[col], A[maxRow]] = [A[maxRow], A[col]];
+        [b[col], b[maxRow]] = [b[maxRow], b[col]];
+        const pivot = A[col][col];
+        if (Math.abs(pivot) < 1e-10) return null;
+        for (let r = col + 1; r < n; r++) {
+          const factor = A[r][col] / pivot;
+          for (let c = col; c < n; c++) A[r][c] -= factor * A[col][c];
+          b[r] -= factor * b[col];
+        }
+      }
+      const h = new Array(n);
+      for (let r = n - 1; r >= 0; r--) {
+        let sum = b[r];
+        for (let c = r + 1; c < n; c++) sum -= A[r][c] * h[c];
+        h[r] = sum / A[r][r];
+      }
+      return h;
+    }
+
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+    function isAxisAlignedRect(pts) {
+      const eps = 1e-2;
+      return Math.abs(pts[0].y - pts[1].y) < eps && Math.abs(pts[3].y - pts[2].y) < eps &&
+             Math.abs(pts[0].x - pts[3].x) < eps && Math.abs(pts[1].x - pts[2].x) < eps;
+    }
+
+    function getResolvedBgColor() {
+      if (bgMode.value === 'white') return '#ffffff';
+      if (bgMode.value === 'black') return '#0d1013';
+      return autoDesignBg;
+    }
+
+    function sampleAutoBg(mediaEl) {
+      try {
+        const c = document.createElement('canvas'); c.width = 4; c.height = 4;
+        c.getContext('2d').drawImage(mediaEl, 0, 0, 4, 4);
+        const d = c.getContext('2d').getImageData(0, 0, 1, 1).data;
+        autoDesignBg = `rgb(${d[0]}, ${d[1]}, ${d[2]})`;
+      } catch { autoDesignBg = '#ffffff'; }
+    }
+
+    function getCutoutRect(sw, sh) {
+      const preset = cutoutPreset.value;
+      if (preset === 'macbook') {
+        const w = sw * 0.145, h = sh * 0.036;
+        return { x: (sw - w) / 2, y: 0, w, h, tl: 0, tr: 0, br: Math.round(h * 0.35), bl: Math.round(h * 0.35) };
+      }
+      if (preset === 'iphone') {
+        const w = sw * 0.46, h = sh * 0.038;
+        return { x: (sw - w) / 2, y: 0, w, h, tl: 0, tr: 0, br: Math.round(h * 0.45), bl: Math.round(h * 0.45) };
+      }
+      if (preset === 'island') {
+        const w = sw * 0.30, h = sh * 0.034;
+        return { x: (sw - w) / 2, y: sh * 0.018, w, h, tl: h / 2, tr: h / 2, br: h / 2, bl: h / 2 };
+      }
+      return null;
+    }
+
+    function buildRestoreLayer(targetW, targetH, targetCorners) {
+      const tpl = getActiveTemplate();
+      const out = document.createElement('canvas'); out.width = targetW; out.height = targetH;
+      if (!tpl) return out;
+      const ctx = out.getContext('2d');
+      const mask = document.createElement('canvas'); mask.width = targetW; mask.height = targetH;
+      const mctx = mask.getContext('2d');
+      mctx.drawImage(brushMaskCanvas, 0, 0, targetW, targetH);
+
+      if (autoNotchChk.checked) {
+        const mockCopy = document.createElement('canvas'); mockCopy.width = targetW; mockCopy.height = targetH;
+        mockCopy.getContext('2d').drawImage(tpl.imgEl, 0, 0, targetW, targetH);
+
+        const zonePts = [
+          bilerpQuad(targetCorners, 0.39, 0),
+          bilerpQuad(targetCorners, 0.61, 0),
+          bilerpQuad(targetCorners, 0.61, 0.055),
+          bilerpQuad(targetCorners, 0.39, 0.055)
+        ];
+        const minX = Math.max(0, Math.floor(Math.min(...zonePts.map(p => p.x))));
+        const maxX = Math.min(targetW - 1, Math.ceil(Math.max(...zonePts.map(p => p.x))));
+        const minY = Math.max(0, Math.floor(Math.min(...zonePts.map(p => p.y))));
+        const maxY = Math.min(targetH - 1, Math.ceil(Math.max(...zonePts.map(p => p.y))));
+
+        if (maxX > minX && maxY > minY) {
+          const bw = maxX - minX + 1, bh = maxY - minY + 1;
+          const srcData = mockCopy.getContext('2d').getImageData(minX, minY, bw, bh).data;
+          const maskData = mctx.getImageData(minX, minY, bw, bh);
+          const md = maskData.data;
+          const invH = solveHomography(zonePts, [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]);
+          if (invH) {
+            const [h0, h1, h2, h3, h4, h5, h6, h7] = invH;
+            for (let py = 0; py < bh; py++) {
+              const y = minY + py + 0.5;
+              for (let px = 0; px < bw; px++) {
+                const x = minX + px + 0.5, d = h6 * x + h7 * y + 1;
+                const u = (h0 * x + h1 * y + h2) / d, v = (h3 * x + h4 * y + h5) / d;
+                if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+                const idx = (py * bw + px) * 4;
+                const lum = 0.299 * srcData[idx] + 0.587 * srcData[idx + 1] + 0.114 * srcData[idx + 2];
+                if (lum < 34) {
+                  const alpha = lum <= 22 ? 255 : Math.round(255 * (1 - (lum - 22) / 12));
+                  if (alpha > md[idx + 3]) { md[idx] = 255; md[idx + 1] = 255; md[idx + 2] = 255; md[idx + 3] = alpha; }
+                }
+              }
+            }
+            mctx.putImageData(maskData, minX, minY);
+          }
+        }
+      }
+
+      ctx.drawImage(tpl.imgEl, 0, 0, targetW, targetH);
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(mask, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      return out;
+    }
+
+    function updateRestorePreview() {
+      const tpl = getActiveTemplate();
+      if (!tpl || !hasDesign) { restorePreview.style.display = 'none'; return; }
+      const w = sceneImg.clientWidth, h = sceneImg.clientHeight;
+      if (!w || !h) return;
+      restorePreview.style.display = 'block';
+      restorePreview.width = w; restorePreview.height = h;
+      const pxCorners = tpl.corners.map(c => ({ x: c.x * w, y: c.y * h }));
+      const layer = buildRestoreLayer(w, h, pxCorners);
+      const rctx = restorePreview.getContext('2d');
+      rctx.clearRect(0, 0, w, h);
+      rctx.drawImage(layer, 0, 0);
+    }
+
+    function updateLoupe(normX, normY) {
+      if (!sceneImg.naturalWidth) return;
+      loupe.style.display = 'block';
+      const lctx = loupeCanvas.getContext('2d'), zoom = 2.6;
+      const sw = 112 / zoom * (sceneImg.naturalWidth / sceneImg.clientWidth);
+      const sh = 112 / zoom * (sceneImg.naturalHeight / sceneImg.clientHeight);
+      const sx = normX * sceneImg.naturalWidth - sw / 2, sy = normY * sceneImg.naturalHeight - sh / 2;
+      lctx.clearRect(0, 0, 112, 112);
+      lctx.drawImage(sceneImg, sx, sy, sw, sh, 0, 0, 112, 112);
+      lctx.strokeStyle = '#E62E2D'; lctx.lineWidth = 1.5;
+      lctx.beginPath(); lctx.moveTo(56, 40); lctx.lineTo(56, 72); lctx.moveTo(40, 56); lctx.lineTo(72, 56); lctx.stroke();
+    }
+
+    function updatePreview() {
+      zoomVal.textContent = Math.round(parseFloat(zoomSlider.value) * 100) + '%';
+      topPadVal.textContent = parseFloat(topPadSlider.value).toFixed(1).replace(/\.0$/, '') + '%';
+      radiusVal.textContent = radiusSlider.value + 'px';
+      dimVal.textContent = Math.round(parseFloat(dimSlider.value) * 100) + '%';
+      glareVal.textContent = Math.round(parseFloat(glareSlider.value) * 100) + '%';
+      shadowVal.textContent = Math.round(parseFloat(shadowSlider.value) * 100) + '%';
+
+      snapTopBtn.classList.toggle('active', posY <= 5);
+      snapCenterBtn.classList.toggle('active', posY > 40 && posY < 60);
+      snapBottomBtn.classList.toggle('active', posY >= 95);
+
+      exportBtnLabel.textContent = isVideoDesign ? 'Download HD Video' : 'Download HD Image';
+
+      const tpl = getActiveTemplate();
+      if (!tpl) {
+        dropPrompt.style.display = 'none';
+        dragHint.style.display = 'none';
+        screenActions.classList.remove('visible');
+        return;
+      }
+
+      const stageW = sceneImg.clientWidth, stageH = sceneImg.clientHeight;
+      if (!stageW || !stageH) return;
+
+      const pxCorners = tpl.corners.map(c => ({ x: c.x * stageW, y: c.y * stageH }));
+      quadPoly.setAttribute('points', pxCorners.map(p => `${p.x},${p.y}`).join(' '));
+      handles.forEach((h, i) => {
+        h.style.left = pxCorners[i].x + 'px';
+        h.style.top = pxCorners[i].y + 'px';
+        h.classList.toggle('selected', i === selectedCorner);
+      });
+
+      const { w: nw, h: nh } = getDesignNaturalSize();
+      const m = getExportMetrics(isVideoDesign);
+      if (m) {
+        deviceRes.textContent = `${m.quadW} × ${m.quadH} px`;
+        exportBadge.textContent = isVideoDesign
+          ? `Video export (${m.outW} × ${m.outH} px)`
+          : `Ready to download (${m.outW} × ${m.outH} px HD)`;
+      } else {
+        deviceRes.textContent = 'Image or Video';
+        exportBadge.textContent = 'Click the mockup screen or "Add Media".';
+      }
+
+      if (hasDesign && nw && nh) {
+        dropPrompt.style.display = 'none';
+        dragHint.style.display = 'block';
+        dragHint.textContent = adjustOpen
+          ? 'Drag the 4 red TL / TR / BR / BL dots onto the corners of your screen • Click Fit Tilted Screen when done'
+          : 'Drag inside the screen to slide your media • Click for Crop / Replace / Delete';
+        previewQuad.style.display = 'block';
+
+        const qw = Math.max(20, Math.round(Math.max(dist(pxCorners[0], pxCorners[1]), dist(pxCorners[3], pxCorners[2]))));
+        const qh = Math.max(20, Math.round(Math.max(dist(pxCorners[0], pxCorners[3]), dist(pxCorners[1], pxCorners[2]))));
+
+        const bg = getResolvedBgColor();
+        const padTopPx = Math.round((parseFloat(topPadSlider.value) / 100) * qh);
+        const contentH = Math.max(10, qh - padTopPx);
+
+        previewQuad.style.width = qw + 'px';
+        previewQuad.style.height = qh + 'px';
+        previewQuad.style.borderRadius = radiusSlider.value + 'px';
+        previewQuad.style.background = bg;
+        previewDesignBox.style.paddingTop = padTopPx + 'px';
+
+        const srcW = designCrop.w * nw, srcH = designCrop.h * nh;
+        const srcX = designCrop.x * nw, srcY = designCrop.y * nh;
+        const p = computeDesignPlacement(qw, contentH, srcW, srcH);
+
+        const activeMedia = getDesignMediaEl();
+        designImg.style.display = isVideoDesign ? 'none' : 'block';
+        designVideo.style.display = isVideoDesign ? 'block' : 'none';
+
+        activeMedia.style.left = (p.dx - srcX * p.scale) + 'px';
+        activeMedia.style.top = (p.dy - srcY * p.scale) + 'px';
+        activeMedia.style.width = (nw * p.scale) + 'px';
+        activeMedia.style.height = (nh * p.scale) + 'px';
+
+        const cRect = getCutoutRect(qw, qh);
+        if (cRect) {
+          previewNotch.style.display = 'block';
+          previewNotch.style.top = cRect.y + 'px';
+          previewNotch.style.width = cRect.w + 'px';
+          previewNotch.style.height = cRect.h + 'px';
+          previewNotch.style.borderRadius = `${cRect.tl}px ${cRect.tr}px ${cRect.br}px ${cRect.bl}px`;
+        } else {
+          previewNotch.style.display = 'none';
+        }
+
+        const h = solveHomography([{ x: 0, y: 0 }, { x: qw, y: 0 }, { x: qw, y: qh }, { x: 0, y: qh }], pxCorners);
+        if (h) previewQuad.style.transform = `matrix3d(${h[0]},${h[3]},0,${h[6]}, ${h[1]},${h[4]},0,${h[7]}, 0,0,1,0, ${h[2]},${h[5]},0,1)`;
+
+        const dimOp = Math.max(0, 1 - parseFloat(dimSlider.value));
+        previewDim.style.background = `rgba(0,0,0,${dimOp.toFixed(2)})`;
+        previewGlare.style.opacity = glareSlider.value;
+        const shOp = parseFloat(shadowSlider.value);
+        previewShadow.style.boxShadow = shOp > 0
+          ? `inset 0 0 ${Math.round(14 + shOp * 20)}px rgba(0,0,0,${(shOp * 1.4).toFixed(2)})`
+          : 'none';
+      } else {
+        previewQuad.style.display = 'none';
+        dragHint.style.display = adjustOpen ? 'block' : 'none';
+        if (adjustOpen) dragHint.textContent = 'Drag the 4 red TL / TR / BR / BL dots onto the corners of your tilted screen';
+        dropPrompt.style.display = 'block';
+      }
+
+      positionScreenActions();
+      updateRestorePreview();
+    }
+
+    new ResizeObserver(updatePreview).observe(sceneImg);
+
+    function getExportMetrics(forVideo = false) {
+      const tpl = getActiveTemplate();
+      const { w: nw, h: nh } = getDesignNaturalSize();
+      if (!tpl || !hasDesign || !nw || !nh) return null;
+      const topW = Math.hypot((tpl.corners[1].x - tpl.corners[0].x) * tpl.w, (tpl.corners[1].y - tpl.corners[0].y) * tpl.h);
+      const botW = Math.hypot((tpl.corners[2].x - tpl.corners[3].x) * tpl.w, (tpl.corners[2].y - tpl.corners[3].y) * tpl.h);
+      const maxFracW = Math.max(topW, botW) / tpl.w;
+      const croppedSrcW = Math.round(designCrop.w * nw);
+
+      let outW = tpl.w;
+      if (forVideo) {
+        const cap = qualityMode.value === '1x' ? 1280 : 1920;
+        outW = Math.min(cap, Math.max(1080, tpl.w));
+      } else {
+        if (qualityMode.value === 'native') {
+          outW = Math.min(4096, Math.max(tpl.w, Math.round(croppedSrcW / Math.max(0.08, maxFracW))));
+        } else if (qualityMode.value === '4k') {
+          outW = 2400;
+        }
+      }
+
+      const outH = Math.round(outW * (tpl.h / tpl.w));
+      const evenW = outW % 2 === 0 ? outW : outW - 1;
+      const evenH = outH % 2 === 0 ? outH : outH - 1;
+      const outCorners = tpl.corners.map(c => ({ x: c.x * evenW, y: c.y * evenH }));
+      const quadW = Math.max(10, Math.round(Math.max(dist(outCorners[0], outCorners[1]), dist(outCorners[3], outCorners[2]))));
+      const quadH = Math.max(10, Math.round(Math.max(dist(outCorners[0], outCorners[3]), dist(outCorners[1], outCorners[2]))));
+      return { outW: evenW, outH: evenH, outCorners, quadW, quadH };
+    }
+
+    // =========================================================
+    // LOAD DESIGN (IMAGE OR VIDEO) & MOCKUP
+    // =========================================================
+    function openDesignPicker() {
+      if (!getActiveTemplate()) { customMockupInput.click(); return; }
+      designInput.click();
+    }
+
+    function loadDesignFile(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const isVid = file.type.startsWith('video/');
+
+      designVideo.pause();
+      designVideo.removeAttribute('src');
+      designImg.removeAttribute('src');
+      designThumbVideo.pause();
+      designThumbVideo.removeAttribute('src');
+      designThumbImg.removeAttribute('src');
+
+      isVideoDesign = isVid;
+      designCrop = { x: 0, y: 0, w: 1, h: 1 };
+      zoomSlider.value = 1;
+      posX = 50;
+      screenSelected = false;
+
+      if (isVid) {
+        designVideo.onloadeddata = () => {
+          hasDesign = true;
+          const imgAspect = designVideo.videoWidth / designVideo.videoHeight;
+          const screenAspect = getMockupScreenAspect();
+          posY = imgAspect < screenAspect * 0.92 ? 0 : 50;
+
+          designThumbImg.style.display = 'none';
+          designThumbVideo.style.display = 'block';
+          designThumbVideo.src = url;
+          designThumbVideo.play().catch(() => {});
+          designThumbBox.querySelector('span').style.display = 'none';
+
+          videoControls.classList.add('visible');
+          playPauseBtn.textContent = 'Pause';
+          muteToggleBtn.textContent = designVideo.muted ? 'Muted' : 'Sound On';
+          importSideBtn.textContent = 'Replace';
+          openCropBtn.style.display = 'inline-flex';
+          clearDesignBtn.style.display = 'inline-flex';
+          sampleAutoBg(designVideo);
+          updatePreview();
+        };
+        designVideo.src = url;
+        designVideo.play().catch(() => {});
+      } else {
+        videoControls.classList.remove('visible');
+        designImg.onload = () => {
+          hasDesign = true;
+          const imgAspect = designImg.naturalWidth / designImg.naturalHeight;
+          const screenAspect = getMockupScreenAspect();
+          posY = imgAspect < screenAspect * 0.92 ? 0 : 50;
+
+          designThumbVideo.style.display = 'none';
+          designThumbImg.style.display = 'block';
+          designThumbImg.src = url;
+          designThumbBox.querySelector('span').style.display = 'none';
+
+          importSideBtn.textContent = 'Replace';
+          openCropBtn.style.display = 'inline-flex';
+          clearDesignBtn.style.display = 'inline-flex';
+          sampleAutoBg(designImg);
+          updatePreview();
+        };
+        designImg.src = url;
+      }
+    }
+
+    function loadCustomMockupFile(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const id = 'custom-' + Date.now();
+        const tpl = {
+          id,
+          name: file.name.replace(/\.[^.]+$/, ''),
+          w: img.naturalWidth,
+          h: img.naturalHeight,
+          isCustom: true,
+          src: url,
+          imgEl: img,
+          corners: [{ x: 0.2, y: 0.25 }, { x: 0.8, y: 0.25 }, { x: 0.8, y: 0.70 }, { x: 0.2, y: 0.70 }],
+          radius: 0, topPad: 0, cutout: 'none', dim: 0.98, glare: 0.06, shadow: 0, autoFailed: false
+        };
+        templates.push(tpl);
+        const ok = runAutoFitOnTemplate(tpl);
+        tpl.autoFailed = !ok;
+        buildThumbnails();
+        selectTemplate(id);
+      };
+      img.src = url;
+    }
+
+    function clearDesign() {
+      hasDesign = false;
+      isVideoDesign = false;
+      screenSelected = false;
+      designCrop = { x: 0, y: 0, w: 1, h: 1 };
+      designVideo.pause();
+      designVideo.removeAttribute('src');
+      designVideo.load();
+      designImg.removeAttribute('src');
+      designThumbVideo.pause();
+      designThumbVideo.removeAttribute('src');
+      designThumbImg.removeAttribute('src');
+      designThumbImg.style.display = 'none';
+      designThumbVideo.style.display = 'none';
+      designThumbBox.querySelector('span').style.display = 'block';
+      videoControls.classList.remove('visible');
+      importSideBtn.textContent = 'Add Media';
+      openCropBtn.style.display = 'none';
+      clearDesignBtn.style.display = 'none';
+      designInput.value = '';
+      screenActions.classList.remove('visible');
+      updatePreview();
+    }
+
+    [document.getElementById('importNavBtn'), importSideBtn, designThumbBox, dropPrompt]
+      .forEach(el => el.addEventListener('click', e => { e.stopPropagation(); openDesignPicker(); }));
+
+    clearDesignBtn.addEventListener('click', clearDesign);
+    deleteScreenBtn.addEventListener('click', e => { e.stopPropagation(); clearDesign(); });
+    replaceScreenBtn.addEventListener('click', e => { e.stopPropagation(); designInput.click(); });
+
+    designInput.addEventListener('change', e => {
+      loadDesignFile(e.target.files[0]);
+      designInput.value = '';
+    });
+
+    [document.getElementById('addCustomNavBtn'), addCustomStripBtn, emptyStage]
+      .forEach(el => el.addEventListener('click', () => customMockupInput.click()));
+
+    customMockupInput.addEventListener('change', e => {
+      loadCustomMockupFile(e.target.files[0]);
+      customMockupInput.value = '';
+    });
+
+    stageBox.addEventListener('dragover', e => { e.preventDefault(); stageBox.classList.add('drag-over'); });
+    stageBox.addEventListener('dragleave', () => stageBox.classList.remove('drag-over'));
+    stageBox.addEventListener('drop', e => {
+      e.preventDefault(); stageBox.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      if (!getActiveTemplate() && file.type.startsWith('image/')) loadCustomMockupFile(file);
+      else if (file.type.startsWith('image/') || file.type.startsWith('video/')) loadDesignFile(file);
+    });
+
+    tiltedFitBtn.addEventListener('click', () => {
+      if (!getActiveTemplate()) return;
+      adjustOpen = !adjustOpen;
+      if (adjustOpen) {
+        rectLock = false;
+        modeBtn.textContent = 'Free Persp';
+        modeBtn.classList.remove('active');
+      }
+      screenSelected = false;
+      stageBox.classList.toggle('adjust-open', adjustOpen);
+      tiltedFitBtn.classList.toggle('active', adjustOpen);
+      updatePreview();
+    });
+
+    autoFitBtn.addEventListener('click', () => {
+      const tpl = getActiveTemplate();
+      if (!tpl) return;
+      const ok = runAutoFitOnTemplate(tpl);
+      if (!ok) {
+        rectLock = false;
+        adjustOpen = true;
+        stageBox.classList.add('adjust-open');
+        tiltedFitBtn.classList.add('active');
+        modeBtn.textContent = 'Free Persp';
+        modeBtn.classList.remove('active');
+        updatePreview();
+      }
+    });
+
+    clickFitBtn.addEventListener('click', () => {
+      if (!getActiveTemplate()) return;
+      pickMode = !pickMode;
+      clickFitBtn.classList.toggle('active', pickMode);
+      stageBox.classList.toggle('pick-mode', pickMode);
+    });
+
+    modeBtn.addEventListener('click', () => {
+      const tpl = getActiveTemplate();
+      if (!tpl) return;
+      rectLock = !rectLock;
+      modeBtn.textContent = rectLock ? 'Straight (90°)' : 'Free Persp';
+      modeBtn.classList.toggle('active', rectLock);
+      if (!rectLock) {
+        adjustOpen = true;
+        stageBox.classList.add('adjust-open');
+        tiltedFitBtn.classList.add('active');
+      } else {
+        const minX = Math.min(...tpl.corners.map(c => c.x)), maxX = Math.max(...tpl.corners.map(c => c.x));
+        const minY = Math.min(...tpl.corners.map(c => c.y)), maxY = Math.max(...tpl.corners.map(c => c.y));
+        tpl.corners = [{ x: minX, y: minY }, { x: maxX, y: minY }, { x: maxX, y: maxY }, { x: minX, y: maxY }];
+      }
+      updatePreview();
+    });
+
+    brushBtn.addEventListener('click', () => {
+      if (!getActiveTemplate()) return;
+      brushMode = !brushMode;
+      brushBtn.classList.toggle('active', brushMode);
+      stageBox.classList.toggle('brush-mode', brushMode);
+      if (!brushMode) brushCursor.style.display = 'none';
+    });
+
+    clearMaskBtn.addEventListener('click', () => {
+      brushMaskCanvas.getContext('2d').clearRect(0, 0, brushMaskCanvas.width, brushMaskCanvas.height);
+      updateRestorePreview();
+    });
+
+    [zoomSlider, topPadSlider, bgMode, radiusSlider, cutoutPreset, autoNotchChk, dimSlider, glareSlider, shadowSlider, qualityMode]
+      .forEach(el => { el.addEventListener('input', updatePreview); el.addEventListener('change', updatePreview); });
+
+    let dragState = null;
+
+    handles.forEach((h, i) => {
+      h.addEventListener('pointerdown', e => {
+        if (pickMode || brushMode) return;
+        e.stopPropagation();
+        selectedCorner = i;
+        screenSelected = false;
+        h.setPointerCapture(e.pointerId);
+        dragState = { type: 'corner', idx: i };
+        const tpl = getActiveTemplate();
+        if (tpl) { updateLoupe(tpl.corners[i].x, tpl.corners[i].y); updatePreview(); }
+      });
+    });
+
+    previewQuad.addEventListener('pointerdown', e => {
+      if (pickMode || brushMode) return;
+      const tpl = getActiveTemplate();
+      if (!tpl) return;
+      e.stopPropagation();
+      previewQuad.setPointerCapture(e.pointerId);
+      const rect = sceneImg.getBoundingClientRect();
+      dragState = {
+        type: adjustOpen ? 'moveBox' : 'panDesign',
+        downClientX: e.clientX,
+        downClientY: e.clientY,
+        moved: false,
+        startX: (e.clientX - rect.left) / rect.width,
+        startY: (e.clientY - rect.top) / rect.height,
+        startPosX: posX,
+        startPosY: posY,
+        startCorners: tpl.corners.map(c => ({ ...c }))
+      };
+    });
+
+    function paintAtClient(clientX, clientY) {
+      const rect = sceneImg.getBoundingClientRect();
+      const nx = (clientX - rect.left) / rect.width, ny = (clientY - rect.top) / rect.height;
+      const mx = nx * brushMaskCanvas.width, my = ny * brushMaskCanvas.height;
+      const radius = (22 / rect.width) * brushMaskCanvas.width;
+      const bctx = brushMaskCanvas.getContext('2d');
+      bctx.save();
+      const grad = bctx.createRadialGradient(mx, my, radius * 0.4, mx, my, radius);
+      grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+      bctx.fillStyle = grad; bctx.beginPath(); bctx.arc(mx, my, radius, 0, Math.PI * 2); bctx.fill();
+      bctx.restore();
+      updateRestorePreview();
+    }
+
+    stageBox.addEventListener('pointerdown', e => {
+      const tpl = getActiveTemplate();
+      if (!tpl || e.target.closest('#screenActions') || e.target.closest('.handle')) return;
+      const rect = sceneImg.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width, ny = (e.clientY - rect.top) / rect.height;
+
+      if (pickMode) {
+        pickMode = false; clickFitBtn.classList.remove('active'); stageBox.classList.remove('pick-mode');
+        runAutoFitOnTemplate(tpl, nx, ny);
+        return;
+      }
+      if (brushMode) {
+        stageBox.setPointerCapture(e.pointerId);
+        dragState = { type: 'brush' };
+        paintAtClient(e.clientX, e.clientY);
+        return;
+      }
+      if (!hasDesign && !adjustOpen && e.target.closest('#stageInner')) {
+        designInput.click();
+        return;
+      }
+      if (screenSelected) {
+        screenSelected = false;
+        positionScreenActions();
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (brushMode && getActiveTemplate()) {
+        const rect = stageBox.getBoundingClientRect();
+        brushCursor.style.display = 'block';
+        brushCursor.style.width = '44px'; brushCursor.style.height = '44px';
+        brushCursor.style.left = (e.clientX - rect.left) + 'px'; brushCursor.style.top = (e.clientY - rect.top) + 'px';
+      } else { brushCursor.style.display = 'none'; }
+
+      if (!dragState) return;
+      if (dragState.type === 'brush') { paintAtClient(e.clientX, e.clientY); return; }
+
+      const tpl = getActiveTemplate();
+      if (!tpl) return;
+      const rect = sceneImg.getBoundingClientRect();
+      const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+
+      if (dragState.type === 'panDesign') {
+        const distMoved = Math.hypot(e.clientX - dragState.downClientX, e.clientY - dragState.downClientY);
+        if (distMoved > 4) {
+          dragState.moved = true;
+          screenSelected = false;
+          const dxPx = e.clientX - dragState.downClientX, dyPx = e.clientY - dragState.downClientY;
+          const qw = Math.max(80, previewQuad.clientWidth), qh = Math.max(80, previewQuad.clientHeight);
+          posX = Math.min(100, Math.max(0, dragState.startPosX - (dxPx / qw) * 120));
+          posY = Math.min(100, Math.max(0, dragState.startPosY - (dyPx / qh) * 120));
+          updatePreview();
+        }
+      } else if (dragState.type === 'moveBox') {
+        if (Math.hypot(e.clientX - dragState.downClientX, e.clientY - dragState.downClientY) > 4) {
+          dragState.moved = true; screenSelected = false;
+          const dx = nx - dragState.startX, dy = ny - dragState.startY;
+          tpl.corners = dragState.startCorners.map(c => ({
+            x: Math.min(1, Math.max(0, c.x + dx)),
+            y: Math.min(1, Math.max(0, c.y + dy))
+          }));
+          updatePreview();
+        }
+      } else {
+        const i = dragState.idx;
+        tpl.corners[i] = { x: nx, y: ny };
+        if (rectLock) {
+          if (i === 0) { tpl.corners[3].x = nx; tpl.corners[1].y = ny; }
+          if (i === 1) { tpl.corners[2].x = nx; tpl.corners[0].y = ny; }
+          if (i === 2) { tpl.corners[1].x = nx; tpl.corners[3].y = ny; }
+          if (i === 3) { tpl.corners[0].x = nx; tpl.corners[2].y = ny; }
+        }
+        updateLoupe(nx, ny);
+        updatePreview();
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (dragState && (dragState.type === 'panDesign' || dragState.type === 'moveBox') && !dragState.moved && hasDesign) {
+        screenSelected = !screenSelected;
+        positionScreenActions();
+      }
+      dragState = null;
+      loupe.style.display = 'none';
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && cropModal.classList.contains('open')) { closeCropModal(); return; }
+      if (screenSelected && hasDesign && (e.key === 'Delete' || e.key === 'Backspace')) {
+        if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+        e.preventDefault(); clearDesign(); return;
+      }
+
+      const tpl = getActiveTemplate();
+      if (!tpl || !adjustOpen || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 1;
+      const dx = (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0) / sceneImg.clientWidth;
+      const dy = (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0) / sceneImg.clientHeight;
+      const i = selectedCorner;
+      const nx = Math.min(1, Math.max(0, tpl.corners[i].x + dx)), ny = Math.min(1, Math.max(0, tpl.corners[i].y + dy));
+      tpl.corners[i] = { x: nx, y: ny };
+      if (rectLock) {
+        if (i === 0) { tpl.corners[3].x = nx; tpl.corners[1].y = ny; }
+        if (i === 1) { tpl.corners[2].x = nx; tpl.corners[0].y = ny; }
+        if (i === 2) { tpl.corners[1].x = nx; tpl.corners[3].y = ny; }
+        if (i === 3) { tpl.corners[0].x = nx; tpl.corners[2].y = ny; }
+      }
+      updatePreview();
+    });
+
+    // =========================================================
+    // GPU WEBGL PERSPECTIVE WARPER
+    // =========================================================
+    function createWebGLWarper(outW, outH) {
+      const glCanvas = document.createElement('canvas');
+      glCanvas.width = outW;
+      glCanvas.height = outH;
+      const gl = glCanvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+      if (!gl) return null;
+
+      const vsSrc = `
+        attribute vec2 a_pos;
+        void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+      `;
+      const fsSrc = `
+        precision highp float;
+        uniform sampler2D u_tex;
+        uniform vec2 u_outSize;
+        uniform vec2 u_texSize;
+        uniform vec3 u_row0;
+        uniform vec3 u_row1;
+        uniform vec3 u_row2;
+        void main() {
+          float x = gl_FragCoord.x;
+          float y = u_outSize.y - gl_FragCoord.y;
+          float denom = u_row2.x * x + u_row2.y * y + u_row2.z;
+          float u = (u_row0.x * x + u_row0.y * y + u_row0.z) / denom;
+          float v = (u_row1.x * x + u_row1.y * y + u_row1.z) / denom;
+          if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) discard;
+          vec4 col = texture2D(u_tex, vec2(u, v));
+          float ex = min(smoothstep(0.0, 1.5 / u_texSize.x, u), smoothstep(1.0, 1.0 - 1.5 / u_texSize.x, u));
+          float ey = min(smoothstep(0.0, 1.5 / u_texSize.y, v), smoothstep(1.0, 1.0 - 1.5 / u_texSize.y, v));
+          gl_FragColor = vec4(col.rgb, col.a * min(ex, ey));
+        }
+      `;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src); gl.compileShader(s);
+        return s;
+      }
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'a_pos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+      return {
+        render(srcCanvas, outCorners) {
+          const invH = solveHomography(outCorners, [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]);
+          if (!invH) return null;
+
+          gl.viewport(0, 0, outW, outH);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+
+          gl.uniform2f(gl.getUniformLocation(prog, 'u_outSize'), outW, outH);
+          gl.uniform2f(gl.getUniformLocation(prog, 'u_texSize'), srcCanvas.width, srcCanvas.height);
+          gl.uniform3f(gl.getUniformLocation(prog, 'u_row0'), invH[0], invH[1], invH[2]);
+          gl.uniform3f(gl.getUniformLocation(prog, 'u_row1'), invH[3], invH[4], invH[5]);
+          gl.uniform3f(gl.getUniformLocation(prog, 'u_row2'), invH[6], invH[7], 1.0);
+
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          return glCanvas;
+        }
+      };
+    }
+
+    function drawProgressive(ctx, mediaEl, sx, sy, sw, sh, dx, dy, dw, dh) {
+      if (isVideoDesign || dw >= sw * 0.75) {
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(mediaEl, sx, sy, sw, sh, dx, dy, dw, dh); return;
+      }
+      let cur = document.createElement('canvas');
+      cur.width = Math.max(1, Math.round(sw)); cur.height = Math.max(1, Math.round(sh));
+      cur.getContext('2d').drawImage(mediaEl, sx, sy, sw, sh, 0, 0, cur.width, cur.height);
+      while (cur.width * 0.5 > dw) {
+        const next = document.createElement('canvas');
+        next.width = Math.max(dw, Math.round(cur.width * 0.5));
+        next.height = Math.max(dh, Math.round(cur.height * 0.5));
+        const nctx = next.getContext('2d');
+        nctx.imageSmoothingEnabled = true; nctx.imageSmoothingQuality = 'high';
+        nctx.drawImage(cur, 0, 0, next.width, next.height);
+        cur = next;
+      }
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cur, 0, 0, cur.width, cur.height, dx, dy, dw, dh);
+    }
+
+    function buildScreenBuffer(sw, sh, reuseBuf = null) {
+      const buf = reuseBuf || document.createElement('canvas');
+      if (buf.width !== sw) buf.width = sw;
+      if (buf.height !== sh) buf.height = sh;
+      const bctx = buf.getContext('2d');
+      bctx.clearRect(0, 0, sw, sh);
+
+      const previewW = Math.max(1, previewQuad.clientWidth);
+      const radiusPx = parseFloat(radiusSlider.value) * (sw / previewW);
+      const padTop = Math.round((parseFloat(topPadSlider.value) / 100) * sh);
+      const bg = getResolvedBgColor();
+      const { w: nw, h: nh } = getDesignNaturalSize();
+      const mediaEl = getDesignMediaEl();
+
+      bctx.save();
+      if (radiusPx > 0) { roundRectPath(bctx, 0, 0, sw, sh, radiusPx); bctx.clip(); }
+      bctx.fillStyle = bg; bctx.fillRect(0, 0, sw, sh);
+
+      const contentH = Math.max(1, sh - padTop);
+      bctx.save();
+      bctx.beginPath();
+      bctx.rect(0, padTop, sw, contentH);
+      bctx.clip();
+
+      const srcX = designCrop.x * nw, srcY = designCrop.y * nh;
+      const srcW = designCrop.w * nw, srcH = designCrop.h * nh;
+      const p = computeDesignPlacement(sw, contentH, srcW, srcH);
+
+      drawProgressive(bctx, mediaEl, srcX, srcY, srcW, srcH, p.dx, padTop + p.dy, p.scaledW, p.scaledH);
+      bctx.restore();
+
+      const cRect = getCutoutRect(sw, sh);
+      if (cRect) {
+        bctx.fillStyle = '#141416';
+        bctx.beginPath();
+        bctx.moveTo(cRect.x + cRect.tl, cRect.y);
+        bctx.lineTo(cRect.x + cRect.w - cRect.tr, cRect.y);
+        bctx.quadraticCurveTo(cRect.x + cRect.w, cRect.y, cRect.x + cRect.w, cRect.y + cRect.tr);
+        bctx.lineTo(cRect.x + cRect.w, cRect.y + cRect.h - cRect.br);
+        bctx.quadraticCurveTo(cRect.x + cRect.w, cRect.y + cRect.h, cRect.x + cRect.w - cRect.br, cRect.y + cRect.h);
+        bctx.lineTo(cRect.x + cRect.bl, cRect.y + cRect.h);
+        bctx.quadraticCurveTo(cRect.x, cRect.y + cRect.h, cRect.x, cRect.y + cRect.h - cRect.bl);
+        bctx.lineTo(cRect.x, cRect.y + cRect.tl);
+        bctx.quadraticCurveTo(cRect.x, cRect.y, cRect.x + cRect.tl, cRect.y);
+        bctx.closePath();
+        bctx.fill();
+      }
+
+      const dimOp = Math.max(0, 1 - parseFloat(dimSlider.value));
+      if (dimOp > 0) { bctx.fillStyle = `rgba(0,0,0,${dimOp})`; bctx.fillRect(0, 0, sw, sh); }
+
+      const glareOp = parseFloat(glareSlider.value);
+      if (glareOp > 0) {
+        const g = bctx.createLinearGradient(0, 0, sw * 0.65, sh * 0.75);
+        g.addColorStop(0, `rgba(255,255,255,${glareOp * 0.42})`);
+        g.addColorStop(0.55, `rgba(255,255,255,${glareOp * 0.08})`);
+        g.addColorStop(0.62, 'rgba(255,255,255,0)');
+        bctx.fillStyle = g; bctx.fillRect(0, 0, sw, sh);
+      }
+
+      const shOp = parseFloat(shadowSlider.value);
+      if (shOp > 0) {
+        const edge = Math.max(8, Math.round(Math.min(sw, sh) * 0.03));
+        const topG = bctx.createLinearGradient(0, 0, 0, edge);
+        topG.addColorStop(0, `rgba(0,0,0,${shOp})`); topG.addColorStop(1, 'rgba(0,0,0,0)');
+        bctx.fillStyle = topG; bctx.fillRect(0, 0, sw, edge);
+        const leftG = bctx.createLinearGradient(0, 0, edge, 0);
+        leftG.addColorStop(0, `rgba(0,0,0,${shOp * 0.7})`); leftG.addColorStop(1, 'rgba(0,0,0,0)');
+        bctx.fillStyle = leftG; bctx.fillRect(0, 0, edge, sh);
+      }
+
+      bctx.restore();
+      return buf;
+    }
+
+    function warpQuadFallbackCPU(ctx, srcCanvas, outCorners) {
+      const sw = srcCanvas.width, sh = srcCanvas.height;
+      const srcData = srcCanvas.getContext('2d').getImageData(0, 0, sw, sh).data;
+      const invH = solveHomography(outCorners, [{ x: 0, y: 0 }, { x: sw, y: 0 }, { x: sw, y: sh }, { x: 0, y: sh }]);
+      if (!invH) return;
+
+      const minX = Math.max(0, Math.floor(Math.min(...outCorners.map(p => p.x))) - 1);
+      const maxX = Math.min(ctx.canvas.width - 1, Math.ceil(Math.max(...outCorners.map(p => p.x))) + 1);
+      const minY = Math.max(0, Math.floor(Math.min(...outCorners.map(p => p.y))) - 1);
+      const maxY = Math.min(ctx.canvas.height - 1, Math.ceil(Math.max(...outCorners.map(p => p.y))) + 1);
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+      const destImg = ctx.getImageData(minX, minY, bw, bh);
+      const dd = destImg.data;
+      const [h0, h1, h2, h3, h4, h5, h6, h7] = invH;
+
+      for (let py = 0; py < bh; py++) {
+        const y = minY + py + 0.5;
+        for (let px = 0; px < bw; px++) {
+          const x = minX + px + 0.5, denom = h6 * x + h7 * y + 1;
+          const u = (h0 * x + h1 * y + h2) / denom - 0.5, v = (h3 * x + h4 * y + h5) / denom - 0.5;
+          if (u < -1 || u > sw || v < -1 || v > sh) continue;
+
+          const u0 = Math.floor(u), v0 = Math.floor(v), fx = u - u0, fy = v - v0;
+          let r = 0, g = 0, b = 0, a = 0;
+          for (let j = 0; j < 2; j++) {
+            const yy = v0 + j, wy = j === 0 ? 1 - fy : fy;
+            if (yy < 0 || yy >= sh) continue;
+            for (let i = 0; i < 2; i++) {
+              const xx = u0 + i, wx = i === 0 ? 1 - fx : fx;
+              if (xx < 0 || xx >= sw) continue;
+              const w = wx * wy, idx = (yy * sw + xx) * 4, sa = srcData[idx + 3] / 255;
+              r += srcData[idx] * sa * w; g += srcData[idx + 1] * sa * w; b += srcData[idx + 2] * sa * w; a += sa * w;
+            }
+          }
+          if (a <= 0.001) continue;
+          const dIdx = (py * bw + px) * 4, invA = 1 - a;
+          dd[dIdx] = Math.round(r + dd[dIdx] * invA);
+          dd[dIdx + 1] = Math.round(g + dd[dIdx + 1] * invA);
+          dd[dIdx + 2] = Math.round(b + dd[dIdx + 2] * invA);
+        }
+      }
+      ctx.putImageData(destImg, minX, minY);
+    }
+
+    function exportImage() {
+      const tpl = getActiveTemplate();
+      const m = getExportMetrics(false);
+      if (!tpl || !m) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = m.outW; canvas.height = m.outH;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(tpl.imgEl, 0, 0, m.outW, m.outH);
+
+      const screenBuf = buildScreenBuffer(m.quadW, m.quadH);
+      if (isAxisAlignedRect(m.outCorners)) {
+        ctx.drawImage(screenBuf, Math.round(m.outCorners[0].x), Math.round(m.outCorners[0].y));
+      } else {
+        const warper = createWebGLWarper(m.outW, m.outH);
+        const warped = warper ? warper.render(screenBuf, m.outCorners) : null;
+        if (warped) ctx.drawImage(warped, 0, 0);
+        else warpQuadFallbackCPU(ctx, screenBuf, m.outCorners);
+      }
+
+      ctx.drawImage(buildRestoreLayer(m.outW, m.outH, m.outCorners), 0, 0);
+
+      const link = document.createElement('a');
+      link.download = `${tpl.name}-mockup-${m.outW}x${m.outH}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function exportVideo() {
+      const tpl = getActiveTemplate();
+      const m = getExportMetrics(true);
+      if (!tpl || !m || activeRecorderAbort) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = m.outW; canvas.height = m.outH;
+      const ctx = canvas.getContext('2d');
+
+      const bgCache = document.createElement('canvas');
+      bgCache.width = m.outW; bgCache.height = m.outH;
+      bgCache.getContext('2d').drawImage(tpl.imgEl, 0, 0, m.outW, m.outH);
+
+      const restoreCache = buildRestoreLayer(m.outW, m.outH, m.outCorners);
+      const isRect = isAxisAlignedRect(m.outCorners);
+      const warper = isRect ? null : createWebGLWarper(m.outW, m.outH);
+      const screenBuf = document.createElement('canvas');
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      const mimeType = mimeCandidates.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+      if (!mimeType) {
+        alert('Your browser does not support canvas video recording (MediaRecorder). Try Chrome, Edge, or Safari.');
+        return;
+      }
+
+      const wasLooping = designVideo.loop;
+      designVideo.loop = false;
+      designVideo.pause();
+
+      // Seek cleanly to 0:00 before recording starts
+      await new Promise(resolve => {
+        if (designVideo.currentTime < 0.05) { designVideo.currentTime = 0; resolve(); return; }
+        const timer = setTimeout(resolve, 250);
+        designVideo.onseeked = () => { clearTimeout(timer); designVideo.onseeked = null; resolve(); };
+        designVideo.currentTime = 0;
+      });
+
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 10_000_000 });
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      exportBtn.disabled = true;
+      exportProgress.classList.add('active');
+      progressFill.style.width = '0%';
+
+      let stopped = false;
+      let rafId = null;
+
+      function finishRecording() {
+        if (stopped) return;
+        stopped = true;
+        designVideo.onended = null;
+        cancelAnimationFrame(rafId);
+        if (recorder.state !== 'inactive') recorder.stop();
+      }
+
+      activeRecorderAbort = finishRecording;
+      stopRecordBtn.onclick = finishRecording;
+
+      recorder.onstop = () => {
+        activeRecorderAbort = null;
+        exportBtn.disabled = false;
+        exportProgress.classList.remove('active');
+        designVideo.loop = wasLooping;
+        designVideo.play().catch(() => {});
+        playPauseBtn.textContent = 'Pause';
+        updatePreview();
+
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = `${tpl.name}-video-mockup.${ext}`;
+        link.href = url;
+        link.click();
+      };
+
+      function drawFrame() {
+        if (stopped) return;
+        ctx.drawImage(bgCache, 0, 0);
+        buildScreenBuffer(m.quadW, m.quadH, screenBuf);
+        if (isRect) {
+          ctx.drawImage(screenBuf, Math.round(m.outCorners[0].x), Math.round(m.outCorners[0].y));
+        } else if (warper) {
+          const warped = warper.render(screenBuf, m.outCorners);
+          if (warped) ctx.drawImage(warped, 0, 0);
+        }
+        ctx.drawImage(restoreCache, 0, 0);
+
+        const dur = designVideo.duration || 1;
+        const pct = Math.min(100, (designVideo.currentTime / dur) * 100);
+        progressFill.style.width = pct.toFixed(1) + '%';
+        exportBadge.textContent = `Recording video... ${formatTime(designVideo.currentTime)} / ${formatTime(dur)}`;
+
+        if (designVideo.ended) { finishRecording(); return; }
+        rafId = requestAnimationFrame(drawFrame);
+      }
+
+      designVideo.onended = finishRecording;
+      recorder.start(250);
+      await designVideo.play().catch(() => {});
+      drawFrame();
+    }
+
+    exportBtn.addEventListener('click', () => {
+      const tpl = getActiveTemplate();
+      if (!tpl) { customMockupInput.click(); return; }
+      if (!hasDesign) { designInput.click(); return; }
+      if (isVideoDesign) exportVideo();
+      else exportImage();
+    });
+
+    updatePreview();
+  </script>
+</body>
+</html>
+```
